@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz de Ecuaciones Diferenciales 📐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a2e, #1a1a4e, #2a1a3e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 40px;
+            padding: 2.5rem;
+            max-width: 900px;
+            width: 100%;
+            border: 3px solid rgba(100, 200, 255, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 100, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '∫';
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 4rem;
+            opacity: 0.05;
+            animation: girar 10s linear infinite;
+        }
+
+        .container::after {
+            content: '∂';
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            font-size: 4rem;
+            opacity: 0.05;
+            animation: flotar 5s ease-in-out infinite;
+        }
+
+        @keyframes girar {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes flotar {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #4ecdc4, #45b7d1, #4ecdc4);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradiente 4s ease infinite;
+        }
+
+        @keyframes gradiente {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .header .subtitle {
+            color: #a0b8d6;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .header .subtitle span {
+            display: inline-block;
+            animation: saltar 2s ease-in-out infinite;
+        }
+
+        @keyframes saltar {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .progreso {
+            background: rgba(255, 255, 255, 0.1);
+            height: 10px;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progreso-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #45b7d1, #4ecdc4);
+            background-size: 200% 200%;
+            animation: gradiente 2s ease infinite;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .pregunta-container {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .pregunta-numero {
+            color: #4ecdc4;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .pregunta-texto {
+            color: #f0e6ff;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .pregunta-texto .math {
+            color: #ffd93d;
+            font-style: italic;
+        }
+
+        .opciones {
+            display: grid;
+            gap: 12px;
+        }
+
+        .opcion {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1rem 1.5rem;
+            color: #e0d8f0;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .opcion:hover:not(.deshabilitado) {
+            background: rgba(78, 205, 196, 0.15);
+            border-color: #4ecdc4;
+            transform: translateX(5px);
+        }
+
+        .opcion.correcta {
+            background: rgba(46, 213, 115, 0.25);
+            border-color: #2ed573;
+            color: #7bed9f;
+        }
+
+        .opcion.incorrecta {
+            background: rgba(255, 71, 87, 0.25);
+            border-color: #ff4757;
+            color: #ff6b81;
+        }
+
+        .opcion.deshabilitado {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .opcion .letra {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .opcion.correcta .letra {
+            background: #2ed573;
+            color: white;
+        }
+
+        .opcion.incorrecta .letra {
+            background: #ff4757;
+            color: white;
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 15px;
+            display: none;
+            font-size: 1rem;
+        }
+
+        .feedback.mostrar {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.correcto {
+            background: rgba(46, 213, 115, 0.15);
+            border: 1px solid #2ed573;
+            color: #7bed9f;
+        }
+
+        .feedback.incorrecto {
+            background: rgba(255, 71, 87, 0.15);
+            border: 1px solid #ff4757;
+            color: #ff6b81;
+        }
+
+        .feedback .explicacion {
+            color: #c0b8d6;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .boton-siguiente {
+            background: linear-gradient(135deg, #4ecdc4, #45b7d1);
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+            margin: 1.5rem auto 0;
+        }
+
+        .boton-siguiente:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(78, 205, 196, 0.3);
+        }
+
+        .boton-siguiente.mostrar {
+            display: block;
+        }
+
+        /* Resultados */
+        .resultados {
+            text-align: center;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .resultados .puntaje {
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: #ffd93d;
+            margin: 1rem 0;
+        }
+
+        .resultados .nivel {
+            font-size: 2rem;
+            color: #f0e6ff;
+            margin-bottom: 1rem;
+        }
+
+        .resultados .descripcion {
+            color: #c0b8d6;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .resultados .estadisticas {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .resultados .stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 15px;
+        }
+
+        .resultados .stat .numero {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .resultados .stat .label {
+            color: #c0b8d6;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        .boton-reiniciar {
+            background: linear-gradient(135deg, #ffd93d, #f9a825);
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            color: #1a1a2e;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .boton-reiniciar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 217, 61, 0.3);
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .pregunta-texto {
+                font-size: 1.1rem;
+            }
+
+            .resultados .estadisticas {
+                grid-template-columns: 1fr;
+            }
+
+            .opcion {
+                font-size: 0.95rem;
+                padding: 0.8rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <!-- Header -->
+        <div class="header">
+            <h1>📐 Ecuaciones Diferenciales</h1>
+            <div class="subtitle">
+                <span>🧮</span> Poné a prueba tu conocimiento <span>🧮</span>
+            </div>
+        </div>
+
+        <!-- Progreso -->
+        <div class="progreso">
+            <div class="progreso-bar" id="progresoBar"></div>
+        </div>
+
+        <!-- Preguntas -->
+        <div id="preguntaContainer">
+            <div class="pregunta-container">
+                <div class="pregunta-numero" id="preguntaNumero">Pregunta 1 de 20</div>
+                <div class="pregunta-texto" id="preguntaTexto">Cargando pregunta...</div>
+                <div class="opciones" id="opcionesContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <button class="boton-siguiente" id="botonSiguiente">Siguiente Pregunta →</button>
+        </div>
+
+        <!-- Resultados -->
+        <div class="resultados oculto" id="resultadosContainer">
+            <div class="nivel" id="nivelTexto">¡Nivel!</div>
+            <div class="puntaje" id="puntajeTexto">0/20</div>
+            <div class="descripcion" id="descripcionTexto">Descripción de tu nivel</div>
+            <div class="estadisticas">
+                <div class="stat">
+                    <div class="numero" id="correctasStat">0</div>
+                    <div class="label">✅ Correctas</div>
+                </div>
+                <div class="stat">
+                    <div class="numero" id="incorrectasStat">0</div>
+                    <div class="label">❌ Incorrectas</div>
+                </div>
+                <div class="stat">
+                    <div class="numero" id="porcentajeStat">0%</div>
+                    <div class="label">📊 Precisión</div>
+                </div>
+            </div>
+            <button class="boton-reiniciar" id="botonReiniciar">🔄 Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // PREGUNTAS DE ECUACIONES DIFERENCIALES
+        // ============================================
+        const preguntas = [{
+            pregunta: '¿Cuál es el orden de la ecuación diferencial: <span class="math">y\'\' + 3y\' + 2y = 0</span>?',
+            opciones: ['Orden 1', 'Orden 2', 'Orden 3', 'Orden 4'],
+            correcta: 1,
+            explicacion: 'El orden es la derivada más alta presente: y\'\' es la segunda derivada, por lo tanto es de orden 2.'
+        }, {
+            pregunta: '¿Qué tipo de ecuación es <span class="math">dy/dx = 2x</span>?',
+            opciones: ['Ecuación en derivadas parciales', 'Ecuación ordinaria de variables separables',
+                'Ecuación lineal homogénea', 'Ecuación de Bernoulli'
+            ],
+            correcta: 1,
+            explicacion: 'Es una EDO de primer orden de variables separables porque podemos separar dy y dx.'
+        }, {
+            pregunta: '¿Cuál es la solución general de <span class="math">dy/dx = 2x</span>?',
+            opciones: ['y = x² + C', 'y = x²', 'y = x + C', 'y = 2x² + C'],
+            correcta: 0,
+            explicacion: 'Integrando ambos lados: ∫dy = ∫2x dx → y = x² + C'
+        }, {
+            pregunta: '¿Qué método se usa para resolver <span class="math">y\' + 2y = e^x</span>?',
+            opciones: ['Factor integrante', 'Variables separables', 'Ecuación homogénea', 'Método de series'],
+            correcta: 0,
+            explicacion: 'Es una EDO lineal de primer orden, se resuelve con el factor integrante e^(∫P(x)dx).'
+        }, {
+            pregunta: '¿Cuál es el factor integrante de <span class="math">y\' + 3y = 2x</span>?',
+            opciones: ['e^(3x)', 'e^(2x)', 'e^(x)', 'e^(3)'],
+            correcta: 0,
+            explicacion: 'El factor integrante es e^(∫3 dx) = e^(3x)'
+        }, {
+            pregunta: '¿Qué ecuación es homogénea?',
+            opciones: ['y\' = 2x', 'y\' = x/y', 'y\' = y/x', 'y\' = x² + y²'],
+            correcta: 2,
+            explicacion: 'Una ecuación homogénea tiene la forma y\' = f(y/x). y\' = y/x es claramente homogénea.'
+        }, {
+            pregunta: '¿Cuál es la solución de <span class="math">y\' = y</span> con condición inicial y(0) = 1?',
+            opciones: ['y = e^x', 'y = e^{-x}', 'y = 1 + x', 'y = 2e^x'],
+            correcta: 0,
+            explicacion: 'dy/dx = y → dy/y = dx → ln|y| = x + C → y = Ce^x. Con y(0)=1 → C=1'
+        }, {
+            pregunta: '¿Qué tipo de ecuación es <span class="math">y\' = xy</span>?',
+            opciones: ['Variables separables', 'Lineal', 'Homogénea', 'Exacta'],
+            correcta: 0,
+            explicacion: 'Se puede separar como dy/y = x dx'
+        }, {
+            pregunta: '¿Cuál es la ecuación característica de <span class="math">y\'\' - 3y\' + 2y = 0</span>?',
+            opciones: ['r² - 3r + 2 = 0', 'r² + 3r + 2 = 0', 'r² - 3r - 2 = 0', 'r² + 3r - 2 = 0'],
+            correcta: 0,
+            explicacion: 'Se reemplaza y = e^(rx) para obtener la ecuación característica r² - 3r + 2 = 0'
+        }, {
+            pregunta: '¿Cuáles son las raíces de <span class="math">r² - 3r + 2 = 0</span>?',
+            opciones: ['r = 1, 2', 'r = -1, -2', 'r = 1, -2', 'r = -1, 2'],
+            correcta: 0,
+            explicacion: 'Factorizando: (r-1)(r-2) = 0 → r = 1, 2'
+        }, {
+            pregunta: '¿Qué tipo de solución tiene <span class="math">y\'\' + 4y = 0</span>?',
+            opciones: ['Exponencial', 'Trigonométrica', 'Polinomial', 'Logarítmica'],
+            correcta: 1,
+            explicacion: 'La ecuación característica r² + 4 = 0 → r = ±2i → solución trigonométrica'
+        }, {
+            pregunta: '¿Cuál es la solución general de <span class="math">y\'\' + 4y = 0</span>?',
+            opciones: ['y = C₁cos(2x) + C₂sen(2x)', 'y = C₁e^(2x) + C₂e^(-2x)',
+                'y = C₁cos(4x) + C₂sen(4x)', 'y = C₁e^(4x) + C₂e^(-4x)'
+            ],
+            correcta: 0,
+            explicacion: 'Las raíces son ±2i, por lo tanto la solución es combinación lineal de senos y cosenos.'
+        }, {
+            pregunta: '¿Cuándo una EDO es exacta?',
+            opciones: ['Cuando M(x,y)dx + N(x,y)dy = 0 y ∂M/∂y = ∂N/∂x',
+                'Cuando M(x,y)dx + N(x,y)dy = 0 y ∂M/∂x = ∂N/∂y',
+                'Cuando es de primer orden', 'Cuando es lineal'
+            ],
+            correcta: 0,
+            explicacion: 'La condición de exactitud es ∂M/∂y = ∂N/∂x'
+        }, {
+            pregunta: '¿Qué método se usa para resolver <span class="math">y\' + P(x)y = Q(x)y^n</span>?',
+            opciones: ['Bernoulli', 'Variables separables', 'Factor integrante', 'Homogénea'],
+            correcta: 0,
+            explicacion: 'Esta es la forma general de la ecuación de Bernoulli.'
+        }, {
+            pregunta: '¿Cuál es la solución de <span class="math">dy/dx = 2x + 1</span>?',
+            opciones: ['y = x² + x + C', 'y = x² + C', 'y = 2x² + x + C', 'y = x² + 2x + C'],
+            correcta: 0,
+            explicacion: 'Integrando: y = x² + x + C'
+        }, {
+            pregunta: '¿Qué significa una EDO lineal?',
+            opciones: ['La variable dependiente y sus derivadas aparecen linealmente',
+                'La ecuación es de primer orden', 'La ecuación tiene coeficientes constantes',
+                'La ecuación es homogénea'
+            ],
+            correcta: 0,
+            explicacion: 'Lineal significa que la función y y sus derivadas aparecen elevadas a la potencia 1.'
+        }, {
+            pregunta: '¿Cuál es la solución particular de <span class="math">y\'\' - 4y = 0</span> con y(0)=1, y\'(0)=2?',
+            opciones: ['y = e^(2x)', 'y = e^(4x)', 'y = 2e^(2x)', 'y = e^(2x) - e^(-2x)'],
+            correcta: 0,
+            explicacion: 'Solución general: y = C₁e^(2x) + C₂e^(-2x). Con condiciones: C₁=1, C₂=0 → y = e^(2x)'
+        }, {
+            pregunta: '¿Cuál es el Wronskiano de <span class="math">cos(x)</span> y <span class="math">sen(x)</span>?',
+            opciones: ['1', '0', '-1', 'cos²(x) + sen²(x)'],
+            correcta: 0,
+            explicacion: 'W(cos,sen) = cos·cos - sen·(-sen) = cos² + sen² = 1'
+        }, {
+            pregunta: '¿Qué tipo de ecuación es <span class="math">y\' = x² + y²</span>?',
+            opciones: ['Riccati', 'Bernoulli', 'Lineal', 'Exacta'],
+            correcta: 0,
+            explicacion: 'La ecuación de Riccati tiene la forma y\' = p(x) + q(x)y + r(x)y²'
+        }, {
+            pregunta: '¿Cuál es el orden de <span class="math">∂²u/∂x² + ∂²u/∂y² = 0</span>?',
+            opciones: ['Orden 1', 'Orden 2', 'Orden 3', 'Orden 4'],
+            correcta: 1,
+            explicacion: 'Las derivadas parciales son de segundo orden, por lo tanto la ecuación es de orden 2.'
+        }];
+
+        // ============================================
+        // LOGICA DEL QUIZ
+        // ============================================
+        let preguntaActual = 0;
+        let correctas = 0;
+        let incorrectas = 0;
+        let respondido = false;
+        const letras = ['A', 'B', 'C', 'D'];
+
+        const preguntaNumero = document.getElementById('preguntaNumero');
+        const preguntaTexto = document.getElementById('preguntaTexto');
+        const opcionesContainer = document.getElementById('opcionesContainer');
+        const feedback = document.getElementById('feedback');
+        const botonSiguiente = document.getElementById('botonSiguiente');
+        const progresoBar = document.getElementById('progresoBar');
+        const preguntasContainer = document.getElementById('preguntaContainer');
+        const resultadosContainer = document.getElementById('resultadosContainer');
+
+        function cargarPregunta() {
+            const p = preguntas[preguntaActual];
+            preguntaNumero.textContent = `Pregunta ${preguntaActual + 1} de ${preguntas.length}`;
+            preguntaTexto.innerHTML = p.pregunta;
+            progresoBar.style.width = `${((preguntaActual) / preguntas.length) * 100}%`;
+
+            // Limpiar opciones
+            opcionesContainer.innerHTML = '';
+            feedback.className = 'feedback';
+            feedback.innerHTML = '';
+            botonSiguiente.className = 'boton-siguiente';
+            respondido = false;
+
+            // Crear opciones
+            p.opciones.forEach((opcion, index) => {
+                const div = document.createElement('div');
+                div.className = 'opcion';
+                div.innerHTML = `<span class="letra">${letras[index]}</span> ${opcion}`;
+                div.dataset.index = index;
+                div.addEventListener('click', () => seleccionarOpcion(index));
+                opcionesContainer.appendChild(div);
+            });
+        }
+
+        function seleccionarOpcion(index) {
+            if (respondido) return;
+            respondido = true;
+
+            const p = preguntas[preguntaActual];
+            const opciones = document.querySelectorAll('.opcion');
+            const esCorrecta = index === p.correcta;
+
+            // Deshabilitar todas las opciones
+            opciones.forEach(op => op.classList.add('deshabilitado'));
+
+            // Marcar la opción seleccionada
+            if (esCorrecta) {
+                opciones[index].classList.add('correcta');
+                correctas++;
+                feedback.className = 'feedback mostrar correcto';
+                feedback.innerHTML = `
+                        ✅ ¡Correcto! Muy bien.
+                        ${p.explicacion ? `<div class="explicacion">📖 ${p.explicacion}</div>` : ''}
+                    `;
+            } else {
+                opciones[index].classList.add('incorrecta');
+                opciones[p.correcta].classList.add('correcta');
+                incorrectas++;
+                feedback.className = 'feedback mostrar incorrecto';
+                feedback.innerHTML = `
+                        ❌ Incorrecto. La respuesta correcta era: ${p.opciones[p.correcta]}
+                        ${p.explicacion ? `<div class="explicacion">📖 ${p.explicacion}</div>` : ''}
+                    `;
+            }
+
+            botonSiguiente.className = 'boton-siguiente mostrar';
+        }
+
+        function siguientePregunta() {
+            preguntaActual++;
+            if (preguntaActual < preguntas.length) {
+                cargarPregunta();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function mostrarResultados() {
+            preguntasContainer.classList.add('oculto');
+            resultadosContainer.classList.remove('oculto');
+            progresoBar.style.width = '100%';
+
+            const total = preguntas.length;
+            const porcentaje = Math.round((correctas / total) * 100);
+
+            document.getElementById('puntajeTexto').textContent = `${correctas}/${total}`;
+            document.getElementById('correctasStat').textContent = correctas;
+            document.getElementById('incorrectasStat').textContent = incorrectas;
+            document.getElementById('porcentajeStat').textContent = `${porcentaje}%`;
+
+            let nivel, descripcion;
+            if (porcentaje === 100) {
+                nivel = '🏆 ¡Genio de las Ecuaciones!';
+                descripcion = 'Sos un verdadero maestro. Dominás desde ecuaciones lineales hasta sistemas complejos. ¡Te merecés un doctorado!';
+            } else if (porcentaje >= 80) {
+                nivel = '📚 ¡Experto Matemático!';
+                descripcion = 'Tenés un conocimiento sólido de ecuaciones diferenciales. Seguro resolvés problemas avanzados con facilidad.';
+            } else if (porcentaje >= 60) {
+                nivel = '🧮 ¡Buen Nivel!';
+                descripcion = 'Sabés lo básico y algo más. Te recomendamos practicar más ecuaciones no lineales para mejorar.';
+            } else if (porcentaje >= 40) {
+                nivel = '📖 Aprendiz Avanzado';
+                descripcion = 'Tenés conocimiento básico pero te falta práctica. Repasá los métodos de solución y volvé a intentar.';
+            } else {
+                nivel = '🔄 ¡Necesitás Estudiar Más!';
+                descripcion = 'Las ecuaciones diferenciales son difíciles, pero con práctica se pueden dominar. ¡Revisá los conceptos básicos!';
+            }
+
+            document.getElementById('nivelTexto').textContent = nivel;
+            document.getElementById('descripcionTexto').textContent = descripcion;
+        }
+
+        function reiniciarQuiz() {
+            preguntaActual = 0;
+            correctas = 0;
+            incorrectas = 0;
+            respondido = false;
+            resultadosContainer.classList.add('oculto');
+            preguntasContainer.classList.remove('oculto');
+            cargarPregunta();
+        }
+
+        // Event Listeners
+        botonSiguiente.addEventListener('click', siguientePregunta);
+        document.getElementById('botonReiniciar').addEventListener('click', reiniciarQuiz);
+
+        // Iniciar Quiz
+        cargarPregunta();
+    </script>
+</body>
+</html>
